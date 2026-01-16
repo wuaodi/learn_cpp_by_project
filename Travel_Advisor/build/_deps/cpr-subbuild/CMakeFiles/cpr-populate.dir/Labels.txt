@@ -1,0 +1,14 @@
+# Target labels
+ cpr-populate
+# Source files and their labels
+/home/wuaodi/project/learn_cpp_by_project/Travel_Advisor/build/_deps/cpr-subbuild/CMakeFiles/cpr-populate
+/home/wuaodi/project/learn_cpp_by_project/Travel_Advisor/build/_deps/cpr-subbuild/CMakeFiles/cpr-populate.rule
+/home/wuaodi/project/learn_cpp_by_project/Travel_Advisor/build/_deps/cpr-subbuild/CMakeFiles/cpr-populate-complete.rule
+/home/wuaodi/project/learn_cpp_by_project/Travel_Advisor/build/_deps/cpr-subbuild/cpr-populate-prefix/src/cpr-populate-stamp/cpr-populate-build.rule
+/home/wuaodi/project/learn_cpp_by_project/Travel_Advisor/build/_deps/cpr-subbuild/cpr-populate-prefix/src/cpr-populate-stamp/cpr-populate-configure.rule
+/home/wuaodi/project/learn_cpp_by_project/Travel_Advisor/build/_deps/cpr-subbuild/cpr-populate-prefix/src/cpr-populate-stamp/cpr-populate-download.rule
+/home/wuaodi/project/learn_cpp_by_project/Travel_Advisor/build/_deps/cpr-subbuild/cpr-populate-prefix/src/cpr-populate-stamp/cpr-populate-install.rule
+/home/wuaodi/project/learn_cpp_by_project/Travel_Advisor/build/_deps/cpr-subbuild/cpr-populate-prefix/src/cpr-populate-stamp/cpr-populate-mkdir.rule
+/home/wuaodi/project/learn_cpp_by_project/Travel_Advisor/build/_deps/cpr-subbuild/cpr-populate-prefix/src/cpr-populate-stamp/cpr-populate-patch.rule
+/home/wuaodi/project/learn_cpp_by_project/Travel_Advisor/build/_deps/cpr-subbuild/cpr-populate-prefix/src/cpr-populate-stamp/cpr-populate-test.rule
+/home/wuaodi/project/learn_cpp_by_project/Travel_Advisor/build/_deps/cpr-subbuild/cpr-populate-prefix/src/cpr-populate-stamp/cpr-populate-update.rule
