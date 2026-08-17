@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C++ 项目实战入门手册</title>
+<style>
+/* CSS Reset & Base */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Color Tokens - Light Theme (default) */
+:root {
+  --color-bg: #ffffff;
+  --color-surface: #f8f9fa;
+  --color-border: #d1d5db;
+  --color-text: #1f2937;
+  --color-text-muted: #6b7280;
+  --color-heading: #0f172a;
+  --color-accent: #2563eb;
+  --color-accent-subtle: #dbeafe;
+  --color-code-bg: #f1f5f9;
+  --color-code-border: #cbd5e1;
+  --color-keyword: #7c3aed;
+  --color-string: #059669;
+  --color-comment: #9ca3af;
+  --color-type: #dc2626;
+  --color-warning: #f59e0b;
+}
+
+/* Dark Theme via prefers-color-scheme (system default) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #0f172a;
+    --color-surface: #1e293b;
+    --color-border: #334155;
+    --color-text: #e2e8f0;
+    --color-text-muted: #94a3b8;
+    --color-heading: #f1f5f9;
+    --color-accent: #3b82f6;
+    --color-accent-subtle: #1e3a5f;
+    --color-code-bg: #1e293b;
+    --color-code-border: #475569;
+    --color-keyword: #a78bfa;
+    --color-string: #34d399;
+    --color-comment: #64748b;
+    --color-type: #f87171;
+    --color-warning: #fbbf24;
+  }
+}
+
+/* Dark Theme via explicit toggle */
+:root[data-theme="dark"] {
+  --color-bg: #0f172a;
+  --color-surface: #1e293b;
+  --color-border: #334155;
+  --color-text: #e2e8f0;
+  --color-text-muted: #94a3b8;
+  --color-heading: #f1f5f9;
+  --color-accent: #3b82f6;
+  --color-accent-subtle: #1e3a5f;
+  --color-code-bg: #1e293b;
+  --color-code-border: #475569;
+  --color-keyword: #a78bfa;
+  --color-string: #34d399;
+  --color-comment: #64748b;
+  --color-type: #f87171;
+  --color-warning: #fbbf24;
+}
+
+/* Typography */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  /* Embedded font data is incomplete; use the system font stack below.
+  src: url('data:font/woff2;base64,d09GMgABAAAAAD6UABIAAAAAgkgAAD4sAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIByBFAZgAIQEEQgKgdQ8gbY2C4NqAAE2AiQDhwQGBQcHIBvmfFFU74NE9v8TgRvDxCgqFkeKsWkckY3L7v+TwI1hYxjBhAwbJqd8+Xc16dIaLRYdPTYCf/8e/mfcIbJMxPxNxEQiUy2bSH+jvs7K1v//u5m7e+wNgbJ5ASA7YBILHCCBCTr/fydAgwMUOIGUu3hcxJ4dO+Eabc3SaKu/VfdVIgfIkF5XiRxkBVcRCa5tHn///35Wbe02K4sMAIzHZIi6tnZgzgjXV5Cwr0L+u/r/f+3VfxUDEkREhEQSMTF6Svz2zn/0n+z/uX8zCMT8KIUQJQoliaBM0Xhp3b/uAg8FCcMwk8AFNIzgD5//v2//f7t92//ft8JfGJCCOjRQQwIa0VCVzEaQzP5L5b+7+99t7//flf9vq/+vgghsqFRAqJqtEK2qe/8nnqL1gURTKqOp2lXMZHcR6SZCNt1ltMl0EfqjHqP+3tn7Z1RUdLSIsIhIJCJCIyJCoqOit/+1gBxz27yqVfVvZ2Vld1u529m/vT2w/btFRN0TERUVEUFwQx6W4GCrLCAKCg0NdXhz/PNe39/vPTxb8W4PG++BLLZ3BZFt0gEqMwFCkj5zRIrIROSYVAKREjS7SUQHaHgRKRESkF0RH0WCTCzSxPQgAZHuAYnsoL9nMEfkBBnRJ9AntEH6kfZ8M5gWjNcAWJdKvwi7t4L5eiUa8Zry+1U6u+b9v5lZdv8rkXfnzH/sAA58b8dOKwrKSioEW/9ftv+l32C5EwlZBZYi8y8h93/Z+6fsXzrbB4E7gaBD2jsLOiYGWYwGBBl68i7/t/c/ICgo/d/uzV7c7/3vAX//bX///f93e9/bWwA9EBV4IMoHoBZUCgQwb/dJYxgGI6OvY5XNNMM5BkQA3GCOXy3AiVjOghMKO6M7Ct/K3Jvu53//W73N/j9bu+K9ndnu9sKtWUqEAsNMxVMgqGoQECDoGfnPAwxD3+6v7b+r+h/RyAbbjO6u+P3D2xj+dwxPKwqsS3S09DSI7EJkJ3u2d3BkZmQEjiBJEPj7BaCDAgL8uE4kEFQKBAVFiAw1Nm7c3vw42eD6Xjt2/sje3p7dW9vb2u5s+z/uv7f9/0bYPnvBQoVcSMRFRITtgoJ//9//77/98EBj3szW5LtbEA7AjBkwLAvNBhfxAtjWgXO3IHL2//7f/b/9///f/r+t/79dEZRCp1gUWwRKVKVJBB4LWTiBfBAD2OiIw+hKxKhOg9L+39uyzb7FcFPt8d6dEP/3///P+/x/Cv8TxMAQGRUvlpVXbwUL5ADG/2/9/wb5DzKUCCqrqqmrqfzfa/a//N/v6L//v9v/+9b/RxlE/d///vf5/79I6OQlSkrSUtIyslLSstLW1g4ODk5KSk5Kzs4uLq6uLq6uLq5urm6uHh6e/yG+AJP4n/g/xP9S9oL8vvLvB6T+Dxi+gv3/oN+ff1CQPwIggQUQJgEGDpPDcIBRYFwwAYYESLghZIIPAoMgBgCTy/0HTi8CyiZCoGm0NpjyD8DJBQiYpxAoqSWD7z0dw3e0YTiujuG9e///tv/f7/6DooGAxQ7+Gw3+qwj+lxjCCsP0ASg74VwqD2BkqG5YlXL7j6YUZzGcqV+TYXQIzqUy/mGVYZfYaHoKh2GugtkIZiTYHsRWCmY8TGpomXE0fCTI0ICVhPZQMmRxLAfV+R8EkRAR0fD/kAEW/gQXSwT/CkiQgQMDrD+C/kMEw/j/ggB4aIAMy5oM91cHV/0DAAD82L6nxrbN37S2+b+7e/f/bd2qd/c8mN3++392s12wkMjIXf//3///ER0dE/P/' */
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Layout */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+/* Navigation */
+nav {
+  position: sticky;
+  top: 0;
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+  padding: 1rem 0;
+  z-index: 100;
+  backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--color-bg) 90%, transparent);
+}
+
+nav .nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+nav h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-heading);
+  margin: 0;
+}
+
+nav ul {
+  list-style: none;
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+nav a {
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-size: 0.875rem;
+  transition: color 0.2s;
+}
+
+nav a:hover {
+  color: var(--color-accent);
+}
+
+/* Typography */
+h1, h2, h3, h4 {
+  color: var(--color-heading);
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 2rem;
+  margin: 3rem 0 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--color-border);
+}
+
+h3 {
+  font-size: 1.5rem;
+  margin: 2rem 0 1rem;
+}
+
+h4 {
+  font-size: 1.125rem;
+  margin: 1.5rem 0 0.75rem;
+  color: var(--color-accent);
+}
+
+p {
+  margin: 1rem 0;
+  max-width: 75ch;
+}
+
+/* Code Blocks */
+pre, code {
+  font-family: 'SF Mono', 'Monaco', 'Cascadia Code', 'Consolas', monospace;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+code {
+  background: var(--color-code-bg);
+  border: 1px solid var(--color-code-border);
+  padding: 0.125rem 0.375rem;
+  border-radius: 3px;
+}
+
+pre {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 1.25rem;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+  line-height: 1.5;
+}
+
+pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.875rem;
+}
+
+/* Syntax Highlighting */
+.keyword { color: var(--color-keyword); font-weight: 600; }
+.string { color: var(--color-string); }
+.comment { color: var(--color-comment); font-style: italic; }
+.type { color: var(--color-type); font-weight: 600; }
+.number { color: var(--color-accent); }
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.9375rem;
+  overflow-x: auto;
+  display: block;
+}
+
+thead {
+  background: var(--color-surface);
+  border-bottom: 2px solid var(--color-border);
+}
+
+th, td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+th {
+  font-weight: 700;
+  color: var(--color-heading);
+}
+
+tbody tr:hover {
+  background: var(--color-surface);
+}
+
+/* Lists */
+ul, ol {
+  margin: 1rem 0;
+  padding-left: 1.75rem;
+}
+
+li {
+  margin: 0.5rem 0;
+}
+
+/* Sections */
+.section {
+  margin: 4rem 0;
+  page-break-before: always;
+}
+
+.section:first-of-type {
+  margin-top: 2rem;
+}
+
+/* Callouts */
+.callout {
+  background: var(--color-accent-subtle);
+  border-left: 4px solid var(--color-accent);
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+  border-radius: 4px;
+}
+
+.callout strong {
+  color: var(--color-accent);
+}
+
+.warning {
+  background: color-mix(in srgb, var(--color-warning) 10%, var(--color-bg));
+  border-left-color: var(--color-warning);
+}
+
+/* Print Styles */
+@media print {
+  body {
+    font-size: 11pt;
+    line-height: 1.5;
+  }
+
+  nav {
+    display: none;
+  }
+
+  .section {
+    page-break-before: always;
+  }
+
+  .section:first-of-type {
+    page-break-before: avoid;
+  }
+
+  pre {
+    page-break-inside: avoid;
+    border: 1px solid #ccc;
+  }
+
+  h2, h3 {
+    page-break-after: avoid;
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  nav ul {
+    font-size: 0.8125rem;
+    gap: 1rem;
+  }
+
+  h2 {
+    font-size: 1.75rem;
+  }
+
+  table {
+    font-size: 0.875rem;
+  }
+
+  th, td {
+    min-width: 10rem;
+    vertical-align: top;
+  }
+
+  th:first-child, td:first-child {
+    min-width: 5.5rem;
+  }
+}
+</style>
+</head>
+<body>
+
+
+<nav>
+  <div class="nav-inner">
+    <h1>C++ 项目实战入门</h1>
+    <ul>
+      <li><a href="#overview">项目全貌</a></li>
+      <li><a href="#syntax">语法对照</a></li>
+      <li><a href="#oop">面向对象</a></li>
+      <li><a href="#structure">目录结构</a></li>
+      <li><a href="#build">构建流程</a></li>
+      <li><a href="#deps">第三方库</a></li>
+      <li><a href="#rebuild">重编译</a></li>
+      <li><a href="#collaboration">协同开发</a></li>
+      <li><a href="#debug">排错测试</a></li>
+      <li><a href="#cheatsheet">速查</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="container">
+
+<section id="overview" class="section">
+  <h2>1. 先看懂一个 C++ 项目的全貌</h2>
+
+  <p>一个真实的 C++ 项目不只是若干个 <code>.cpp</code> 文件。通常可以把它理解成五部分：</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>组成</th>
+        <th>作用</th>
+        <th>常见文件</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>源代码</strong></td>
+        <td>实现程序功能</td>
+        <td><code>.cpp</code>、<code>.hpp</code>、<code>.h</code></td>
+      </tr>
+      <tr>
+        <td><strong>构建规则</strong></td>
+        <td>告诉工具要编译哪些文件、生成什么目标、链接哪些库</td>
+        <td><code>CMakeLists.txt</code>、工具链文件</td>
+      </tr>
+      <tr>
+        <td><strong>第三方依赖</strong></td>
+        <td>提供日志、网络、序列化、测试等现成功能</td>
+        <td>系统包、包管理器清单、源码依赖</td>
+      </tr>
+      <tr>
+        <td><strong>验证代码</strong></td>
+        <td>检查功能是否正确，防止修改造成回归</td>
+        <td><code>tests/</code>、测试数据、CI 配置</td>
+      </tr>
+      <tr>
+        <td><strong>运行资料</strong></td>
+        <td>描述使用方式和运行时行为</td>
+        <td><code>README.md</code>、<code>config/</code>、脚本、资源文件</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>最重要的心智模型：</strong>源码不会直接运行。源码先被编译成目标文件，再由链接器把目标文件和库组合成可执行文件。
+  </div>
+
+  <h3>四个必须先认识的名词</h3>
+
+  <h4>源文件（source file）</h4>
+  <p><code>.cpp</code> 文件包含函数和类的具体实现。编译器通常一次独立编译一个 <code>.cpp</code>。</p>
+
+  <h4>头文件（header file）</h4>
+  <p><code>.hpp</code> 或 <code>.h</code> 文件通常放声明，也就是“这个函数或类型长什么样”。包含头文件时，预处理器会把它的内容展开到当前源文件中。</p>
+
+  <h4>目标（target）</h4>
+  <p>目标是构建系统里的基本单位。一个目标通常是一个可执行文件或一个库。团队讨论“这个文件属于哪个目标”时，实际上是在讨论它由谁编译、链接给谁使用。</p>
+
+  <h4>依赖关系（dependency graph）</h4>
+  <p>如果目标 A 使用目标 B，A 就依赖 B。构建工具根据依赖图决定先构建谁，以及修改后需要重做哪些步骤。</p>
+
+  <pre><code>calculator.cpp + calculator.hpp
+              |
+              v
+        编译器 compiler
+              |
+              v
+        calculator.o
+              |
+              |  main.o + 第三方库
+              v
+         链接器 linker
+              |
+              v
+        可执行文件 sample_app
+</code></pre>
+
+  <h3>变量、类型、函数在项目中的角色</h3>
+  <p><strong>变量</strong>是带名字的数据，<strong>类型</strong>规定数据如何存储以及支持哪些操作，<strong>函数</strong>把一段操作封装成可复用接口。</p>
+
+  <pre><code>int count = 3;              // int 是类型，count 是变量
+const int limit = 10;       // const 表示不能通过 limit 修改这个值
+
+int add(int left, int right) {  // 函数接口：接收两个 int，返回一个 int
+  return left + right;
+}
+</code></pre>
+
+  <p>在真实项目里，调用者通常只需要知道函数声明；具体实现可以放在另一个 <code>.cpp</code> 中。这种分离让多人可以围绕稳定接口协作。</p>
+</section>
+
+
+<section id="syntax" class="section">
+  <h2>2. 从 Python 过渡到 C++：常见语法差异</h2>
+
+  <p>Python 更强调运行时的灵活性，C++ 更强调编译期的明确性。下面的对照不是为了把两种语言硬套在一起，而是帮助你找到熟悉的入口。</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>概念</th>
+        <th>Python</th>
+        <th>C++20</th>
+        <th>需要记住</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>变量</td>
+        <td><code>x = 3</code></td>
+        <td><code>int x = 3;</code></td>
+        <td>C++ 变量通常在声明时确定类型</td>
+      </tr>
+      <tr>
+        <td>函数</td>
+        <td><code>def add(a, b):</code></td>
+        <td><code>int add(int a, int b);</code></td>
+        <td>参数类型和返回类型是接口的一部分</td>
+      </tr>
+      <tr>
+        <td>列表</td>
+        <td><code>[1, 2, 3]</code></td>
+        <td><code>std::vector&lt;int&gt;</code></td>
+        <td>容器类型写清楚元素类型</td>
+      </tr>
+      <tr>
+        <td>字典</td>
+        <td><code>{"a": 1}</code></td>
+        <td><code>std::unordered_map&lt;std::string, int&gt;</code></td>
+        <td>要选择键和值的类型</td>
+      </tr>
+      <tr>
+        <td>空值</td>
+        <td><code>None</code></td>
+        <td><code>std::optional&lt;T&gt;</code> 或 <code>nullptr</code></td>
+        <td>对象可能不存在和指针为空是两件事</td>
+      </tr>
+      <tr>
+        <td>代码块</td>
+        <td>缩进表示层级</td>
+        <td><code>{ ... }</code> 表示层级</td>
+        <td>花括号还决定变量的作用域</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>变量和 <code>auto</code></h3>
+
+  <pre><code># Python：变量可以在运行时换类型
+x = 3
+x = "three"
+
+// C++：类型通常在编译期确定
+int x = 3;
+// x = "three";  // 编译错误
+
+// auto 只是让编译器帮你推导类型，类型并没有消失
+auto count = 3;  // count 仍然是 int
+</code></pre>
+
+  <p>可以把 C++ 类型理解成一份更严格的约定：它规定数据如何存储、哪些操作合法，以及函数能接受什么参数。约定越明确，很多错误越早暴露在编译阶段。</p>
+
+  <h3>函数、返回值和参数</h3>
+
+  <pre><code># Python
+def add(left, right):
+    return left + right
+
+// C++
+int add(int left, int right) {
+  return left + right;
+}
+</code></pre>
+
+  <p>C++ 默认按值传递参数，也就是函数拿到一份值的副本。对于较大的对象，常见的只读参数写法是 <code>const T&amp;</code>：</p>
+
+  <pre><code>void print_name(const std::string&amp; name) {
+  // 只读取 name，不复制整份字符串，也不修改调用者的数据
+}
+</code></pre>
+
+  <p>看到 <code>const T&amp;</code> 时，可以先把它读成：“借用一个不会被修改的对象”。这比一开始就把它和指针、所有权等高级概念混在一起更容易理解。</p>
+
+  <h3>列表、字典和循环</h3>
+
+  <pre><code># Python
+numbers = [1, 2, 3]
+for value in numbers:
+    print(value)
+
+// C++
+std::vector&lt;int&gt; numbers{1, 2, 3};
+for (int value : numbers) {
+  std::cout &lt;&lt; value &lt;&lt; '\n';
+}
+</code></pre>
+
+  <p>如果不需要修改元素，项目代码里更常见的是 <code>const auto&amp;</code>，它表示“按引用读取元素，不复制，也不修改”：<code>for (const auto&amp; item : items)</code>。</p>
+
+  <pre><code># Python
+ages = {"alice": 30, "bob": 25}
+if "alice" in ages:
+    print(ages["alice"])
+
+// C++
+std::unordered_map&lt;std::string, int&gt; ages{{"alice", 30}, {"bob", 25}};
+if (ages.contains("alice")) {  // C++20
+  std::cout &lt;&lt; ages.at("alice") &lt;&lt; '\n';
+}
+</code></pre>
+
+  <h3>字符串和格式化输出</h3>
+
+  <pre><code># Python
+name = "Alice"
+print(f"hello, {name}")
+
+// C++ 标准库写法
+std::string name = "Alice";
+std::cout &lt;&lt; "hello, " &lt;&lt; name &lt;&lt; '\n';
+</code></pre>
+
+  <p><code>std::string</code> 拥有自己的字符数据；<code>std::string_view</code> 只是借用一段已有字符。初学时优先使用 <code>std::string</code>，只有明确知道被借用的字符串生命周期足够长时再使用 <code>string_view</code>。</p>
+
+  <h3>条件、布尔运算和常见陷阱</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>含义</th>
+        <th>Python</th>
+        <th>C++</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>相等</td>
+        <td><code>a == b</code></td>
+        <td><code>a == b</code></td>
+      </tr>
+      <tr>
+        <td>并且</td>
+        <td><code>a and b</code></td>
+        <td><code>a &amp;&amp; b</code></td>
+      </tr>
+      <tr>
+        <td>或者</td>
+        <td><code>a or b</code></td>
+        <td><code>a || b</code></td>
+      </tr>
+      <tr>
+        <td>否定</td>
+        <td><code>not a</code></td>
+        <td><code>!a</code></td>
+      </tr>
+      <tr>
+        <td>赋值</td>
+        <td><code>a = value</code></td>
+        <td><code>a = value;</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <ul>
+    <li>C++ 语句通常以分号结束。</li>
+    <li><code>=</code> 是赋值，<code>==</code> 才是比较。</li>
+    <li>花括号不仅表示代码块，也决定局部变量什么时候失效。</li>
+    <li><code>nullptr</code> 表示空指针；不要用整数 <code>0</code> 表达指针为空。</li>
+    <li>Python 的列表推导式没有完全对应的 C++ 语法，先用普通循环读懂逻辑，再学习算法库。</li>
+  </ul>
+</section>
+
+<section id="oop" class="section">
+  <h2>3. 面向对象：类、对象和接口</h2>
+
+  <p>面向对象不是“所有代码都必须写成 class”。它解决的是：把相关数据和操作放在一起，并通过公开接口保护内部状态。</p>
+
+  <h3>类可以理解成“数据 + 能做什么”</h3>
+
+  <pre><code>// include/sample_app/user.hpp
+#pragma once
+
+#include &lt;string&gt;
+
+class User {
+ public:
+  explicit User(std::string name);
+
+  const std::string&amp; name() const;
+  void rename(std::string new_name);
+
+ private:
+  std::string name_;
+};
+</code></pre>
+
+  <ul>
+    <li><code>public</code> 是其他代码可以调用的接口。</li>
+    <li><code>private</code> 是类自己管理的内部状态。</li>
+    <li>成员变量常用下划线结尾，例如 <code>name_</code>，只是命名约定。</li>
+    <li>构造函数负责建立一个有效对象，<code>const</code> 成员函数承诺不修改对象状态。</li>
+  </ul>
+
+  <h3>构造、使用和生命周期</h3>
+
+  <pre><code>// src/user.cpp
+#include "sample_app/user.hpp"
+
+User::User(std::string name) : name_(name) {}
+
+const std::string&amp; User::name() const {
+  return name_;
+}
+
+void User::rename(std::string new_name) {
+  name_ = new_name;
+}
+
+// 使用
+User user("Alice");
+user.rename("Bob");
+std::cout &lt;&lt; user.name() &lt;&lt; '\n';
+</code></pre>
+
+  <p>当 <code>user</code> 离开作用域时，它的析构函数会运行。很多资源管理工作正是利用这个时机自动完成，这就是后面会反复出现的 RAII。</p>
+
+  <h3><code>class</code> 和 <code>struct</code> 的区别</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>写法</th>
+        <th>默认访问权限</th>
+        <th>常见用途</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>struct</code></td>
+        <td><code>public</code></td>
+        <td>简单数据组合，成员公开也合理</td>
+      </tr>
+      <tr>
+        <td><code>class</code></td>
+        <td><code>private</code></td>
+        <td>需要保护状态、提供行为和不变量</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>两者能力几乎相同，区别主要是默认权限和表达意图。不要因为使用了 <code>struct</code> 就认为它“不是真正的类”。</p>
+
+  <h3>组合通常比继承更容易维护</h3>
+
+  <pre><code>class Engine {
+ public:
+  void start();
+};
+
+// Car 拥有一个 Engine，这叫组合
+class Car {
+ private:
+  Engine engine_;
+};
+</code></pre>
+
+  <p>组合表示“有一个”，继承表示“是一个”。如果一个类只是需要使用另一个对象的能力，优先把它作为成员或依赖传入，不要为了复用几行代码就建立继承关系。</p>
+
+  <h3>什么时候需要多态</h3>
+
+  <pre><code>class Shape {
+ public:
+  virtual ~Shape() = default;
+  virtual double area() const = 0;
+};
+
+class Circle final : public Shape {
+ public:
+  explicit Circle(double radius) : radius_(radius) {}
+
+  double area() const override {
+    return 3.14159 * radius_ * radius_;
+  }
+
+ private:
+  double radius_;
+};
+
+void print_area(const Shape&amp; shape) {
+  std::cout &lt;&lt; shape.area() &lt;&lt; '\n';
+}
+</code></pre>
+
+  <p><code>virtual</code> 表示通过基类接口调用时，运行时可以选择派生类实现；<code>override</code> 让编译器检查你确实覆盖了基类函数；基类析构函数通常应为虚函数。没有明确的替换需求时，不要为了“面向对象”而强行使用继承。</p>
+
+  <h3>类在真实项目里的位置</h3>
+  <ul>
+    <li>公开类的声明放在 <code>include/项目名/xxx.hpp</code>，实现放在 <code>src/xxx.cpp</code>。</li>
+    <li>类的公开成员函数就是其他 target 依赖的接口。</li>
+    <li>改变公开函数签名、成员布局或虚函数，可能影响很多调用者和动态库 ABI。</li>
+    <li>类不应包揽所有逻辑；简单转换和无状态操作使用普通函数通常更清楚。</li>
+  </ul>
+
+  <div class="callout">
+    <strong>阅读一个类时先问三件事：</strong>它拥有谁？谁可以修改它？对象失效时需要释放什么？这三个问题通常比先背继承语法更重要。
+  </div>
+</section>
+<section id="structure" class="section">
+  <h2>4. 常见项目目录和代码边界</h2>
+
+  <p>不同团队命名略有差异，但下面是一种常见、容易维护的结构：</p>
+
+  <pre><code>sample_app/
+├── CMakeLists.txt
+├── README.md
+├── .gitignore
+├── include/
+│   └── sample_app/
+│       ├── calculator.hpp
+│       └── user_service.hpp
+├── src/
+│   ├── calculator.cpp
+│   ├── user_service.cpp
+│   └── main.cpp
+├── tests/
+│   ├── calculator_test.cpp
+│   └── user_service_test.cpp
+├── examples/
+│   └── basic_usage.cpp
+├── config/
+│   └── app.json
+├── cmake/
+│   └── project_options.cmake
+└── build/                 # 构建生成，不提交到 Git
+</code></pre>
+
+  <table>
+    <thead>
+      <tr>
+        <th>目录或文件</th>
+        <th>通常放什么</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>include/项目名/</code></td>
+        <td>供其他目标使用的公开头文件</td>
+      </tr>
+      <tr>
+        <td><code>src/</code></td>
+        <td>实现文件和只在内部使用的私有头文件</td>
+      </tr>
+      <tr>
+        <td><code>tests/</code></td>
+        <td>单元测试、集成测试及测试数据</td>
+      </tr>
+      <tr>
+        <td><code>examples/</code></td>
+        <td>最小使用示例，也可作为接口文档</td>
+      </tr>
+      <tr>
+        <td><code>config/</code></td>
+        <td>运行时读取的配置，一般不参与编译</td>
+      </tr>
+      <tr>
+        <td><code>cmake/</code></td>
+        <td>自定义 CMake 模块和公共构建选项</td>
+      </tr>
+      <tr>
+        <td><code>build/</code></td>
+        <td>目标文件、可执行文件、缓存等生成物</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>头文件声明接口，源文件实现接口</h3>
+
+  <pre><code>// include/sample_app/calculator.hpp
+#pragma once
+
+namespace sample_app {
+
+int add(int left, int right);
+int subtract(int left, int right);
+
+}  // namespace sample_app
+</code></pre>
+
+  <pre><code>// src/calculator.cpp
+#include "sample_app/calculator.hpp"
+
+namespace sample_app {
+
+int add(int left, int right) {
+  return left + right;
+}
+
+int subtract(int left, int right) {
+  return left - right;
+}
+
+}  // namespace sample_app
+</code></pre>
+
+  <pre><code>// src/main.cpp
+#include "sample_app/calculator.hpp"
+
+#include &lt;iostream&gt;
+
+int main() {
+  std::cout &lt;&lt; sample_app::add(2, 3) &lt;&lt; '
+';
+  return 0;
+}
+</code></pre>
+
+  <h3>声明和定义有什么区别</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>概念</th>
+        <th>作用</th>
+        <th>示例</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>声明</strong></td>
+        <td>告诉编译器名称、参数和返回类型</td>
+        <td><code>int add(int, int);</code></td>
+      </tr>
+      <tr>
+        <td><strong>定义</strong></td>
+        <td>提供真正的实现或存储</td>
+        <td><code>int add(int a, int b) { return a + b; }</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>调用 <code>add</code> 的文件只要能看到声明就可以通过编译，但最终链接时必须找到且只能找到一份合适的定义。</p>
+
+  <h3>公开接口和内部实现</h3>
+  <ul>
+    <li>其他目标需要包含的头文件放在 <code>include/</code>。</li>
+    <li>只给当前库内部使用的声明可放在 <code>src/</code> 或私有目录。</li>
+    <li>公开头文件变化会影响更多调用者，因此要更谨慎。</li>
+    <li>尽量不要在公开头文件中暴露不必要的第三方类型。</li>
+  </ul>
+
+  <h3>哪些文件应该提交到 Git</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>通常提交</th>
+        <th>通常不提交</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>源码、头文件、测试、CMake、文档、必要配置</td>
+        <td><code>build/</code>、目标文件、可执行文件、IDE 临时文件、日志</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="build" class="section">
+  <h2>5. 从源码到程序：编译、链接和 CMake</h2>
+
+  <h3>编译和链接是两个不同阶段</h3>
+
+  <ol>
+    <li><strong>预处理：</strong>展开 <code>#include</code> 和宏。</li>
+    <li><strong>编译：</strong>每个 <code>.cpp</code> 独立变成一个 <code>.o</code> 或 <code>.obj</code>。</li>
+    <li><strong>链接：</strong>把多个目标文件和库组合成最终目标。</li>
+  </ol>
+
+  <pre><code># 直接使用 GCC/Clang 编译一个简单的多文件程序
+g++ -std=c++20 -Wall -Wextra -Iinclude \
+  src/main.cpp src/calculator.cpp \
+  -o sample_app
+</code></pre>
+
+  <p>真实项目文件较多，还要处理平台、依赖和测试，所以通常使用 CMake 生成实际构建规则。</p>
+
+  <h3>CMake 的核心不是“执行命令”，而是描述目标</h3>
+
+  <pre><code>cmake_minimum_required(VERSION 3.20)
+project(sample_app LANGUAGES CXX)
+
+add_library(sample_core
+  src/calculator.cpp
+  src/user_service.cpp
+)
+
+target_include_directories(sample_core
+  PUBLIC
+    $&#123;CMAKE_CURRENT_SOURCE_DIR&#125;/include
+)
+
+target_compile_features(sample_core PUBLIC cxx_std_20)
+
+add_executable(sample_app src/main.cpp)
+target_link_libraries(sample_app PRIVATE sample_core)
+
+enable_testing()
+
+add_executable(sample_tests
+  tests/calculator_test.cpp
+)
+
+target_link_libraries(sample_tests PRIVATE sample_core)
+add_test(NAME sample_tests COMMAND sample_tests)
+</code></pre>
+
+  <h3>逐行理解这个 CMakeLists.txt</h3>
+  <ul>
+    <li><code>add_library</code>：定义一个库目标，库可以被多个程序复用。</li>
+    <li><code>add_executable</code>：定义一个可执行目标。</li>
+    <li><code>target_include_directories</code>：告诉编译器去哪里找头文件。</li>
+    <li><code>target_compile_features</code>：声明需要的 C++ 标准。</li>
+    <li><code>target_link_libraries</code>：声明目标之间或目标与第三方库之间的依赖。</li>
+    <li><code>add_test</code>：把测试程序注册给 CTest。</li>
+  </ul>
+
+  <div class="callout">
+    <strong>协作时优先问：</strong>这个文件属于哪个 target？这个 target 依赖谁？谁又依赖这个 target？答案通常都在 CMakeLists.txt 中。
+  </div>
+
+  <h3>常用构建命令</h3>
+
+  <pre><code># 1. 配置：读取 CMakeLists.txt，生成 build/ 下的构建规则
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+
+# 2. 构建：只重做受影响的部分
+cmake --build build -j
+
+# 3. 运行测试
+ctest --test-dir build --output-on-failure
+
+# 4. 查看实际编译和链接命令
+cmake --build build --verbose
+</code></pre>
+
+  <h3>Debug 和 Release 的区别</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>模式</th>
+        <th>特点</th>
+        <th>用途</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>Debug</code></td>
+        <td>优化较少，保留调试信息，更容易定位变量和调用栈</td>
+        <td>日常开发和排错</td>
+      </tr>
+      <tr>
+        <td><code>Release</code></td>
+        <td>启用优化，运行更快，但调试体验较差</td>
+        <td>性能验证和发布</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>一个目标的依赖会向下游传播</h3>
+
+  <pre><code>sample_app (可执行文件)
+└── sample_core (项目库)
+    ├── Threads::Threads
+    └── SomeLib::SomeLib
+</code></pre>
+
+  <p>构建系统会先构建底层依赖，再链接上层目标。某个底层库发生变化时，上层目标通常至少需要重新链接。</p>
+</section>
+
+<section id="deps" class="section">
+  <h2>6. 如何引入第三方库</h2>
+
+  <p>“引入一个库”通常包含四件事，不只是写一行 <code>#include</code>：</p>
+
+  <ol>
+    <li>让依赖源码或二进制出现在开发环境中。</li>
+    <li>让 CMake 能找到它。</li>
+    <li>让编译器能找到头文件。</li>
+    <li>让链接器和运行时能找到库文件。</li>
+  </ol>
+
+  <h3>常见依赖来源</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>方式</th>
+        <th>适合场景</th>
+        <th>主要特点</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>系统包</strong></td>
+        <td>Linux 服务器、发行版提供的常用库</td>
+        <td>安装简单，但版本受系统限制</td>
+      </tr>
+      <tr>
+        <td><strong>vcpkg / Conan</strong></td>
+        <td>跨平台团队、依赖较多的项目</td>
+        <td>便于固定版本和统一开发环境</td>
+      </tr>
+      <tr>
+        <td><strong>CMake FetchContent</strong></td>
+        <td>少量源码依赖，希望配置时自动获取</td>
+        <td>配置方便，但网络和构建时间要考虑</td>
+      </tr>
+      <tr>
+        <td><strong>源码放入仓库</strong></td>
+        <td>小型、稳定、需要修改的依赖</td>
+        <td>最可控，但仓库变大且升级要手动处理</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>推荐的 CMake 使用方式：链接导入目标</h3>
+
+  <pre><code># 让 CMake 查找已经安装的 fmt
+find_package(fmt CONFIG REQUIRED)
+
+add_library(sample_core src/calculator.cpp)
+
+# fmt::fmt 是第三方库导出的 CMake target
+target_link_libraries(sample_core
+  PRIVATE fmt::fmt
+)
+</code></pre>
+
+  <pre><code>// src/calculator.cpp
+#include &lt;fmt/format.h&gt;
+
+std::string make_message(int value) {
+  return fmt::format("value = {}", value);
+}
+</code></pre>
+
+  <p>现代 CMake target 会携带头文件路径、编译选项和链接信息。优先链接 <code>库名::目标名</code>，不要在项目中到处手写绝对头文件路径和 <code>.so</code> 路径。</p>
+
+  <h3>PUBLIC、PRIVATE、INTERFACE 怎么选</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>关键字</th>
+        <th>当前目标需要</th>
+        <th>使用当前目标的人也需要</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>PRIVATE</code></td>
+        <td>是</td>
+        <td>否</td>
+      </tr>
+      <tr>
+        <td><code>PUBLIC</code></td>
+        <td>是</td>
+        <td>是</td>
+      </tr>
+      <tr>
+        <td><code>INTERFACE</code></td>
+        <td>否</td>
+        <td>是</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>如果第三方类型出现在你的公开头文件中，调用者通常也必须看到第三方头文件，此时依赖往往是 <code>PUBLIC</code>。如果只在 <code>.cpp</code> 中使用，通常是 <code>PRIVATE</code>。</p>
+
+  <h3>使用 FetchContent 的通用形式</h3>
+
+  <pre><code>include(FetchContent)
+
+FetchContent_Declare(
+  fmt
+  GIT_REPOSITORY https://github.com/fmtlib/fmt.git
+  GIT_TAG 11.0.2  # 固定版本或提交，不要长期跟随 main
+)
+
+FetchContent_MakeAvailable(fmt)
+
+target_link_libraries(sample_core PRIVATE fmt::fmt)
+</code></pre>
+
+  <h3>头文件库、静态库和动态库</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>类型</th>
+        <th>编译/链接特点</th>
+        <th>修改后的影响</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Header-only</td>
+        <td>实现放在头文件中，没有单独库文件</td>
+        <td>包含它的源文件通常都要重新编译</td>
+      </tr>
+      <tr>
+        <td>静态库</td>
+        <td>链接时复制进最终程序</td>
+        <td>库变化后，最终程序需要重新链接</td>
+      </tr>
+      <tr>
+        <td>动态库</td>
+        <td>运行时加载独立的 <code>.so</code>/<code>.dll</code>/<code>.dylib</code></td>
+        <td>接口兼容时可只替换库；接口不兼容时需重建调用者</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>依赖问题出现在哪个阶段</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>现象</th>
+        <th>通常意味着</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>fatal error: xxx.hpp: No such file</code></td>
+        <td>编译器找不到头文件或依赖没有安装</td>
+      </tr>
+      <tr>
+        <td><code>undefined reference</code></td>
+        <td>头文件找到了，但链接器找不到实现</td>
+      </tr>
+      <tr>
+        <td>启动时报找不到 <code>.so</code>/<code>.dll</code></td>
+        <td>程序已经编译成功，但运行时搜索路径不正确</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout warning">
+    <strong>团队引入新依赖前要确认：</strong>许可证、支持的平台、版本固定方式、是否需要运行时库、二进制体积、维护活跃度和 CI 是否能安装。
+  </div>
+</section>
+
+<section id="rebuild" class="section">
+  <h2>7. 修改什么需要重新编译</h2>
+
+  <p>CMake、Ninja 或 Make 会比较文件时间和依赖关系，尽量只重做受影响的部分，这叫<strong>增量构建</strong>。</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>修改内容</th>
+        <th>通常需要做什么</th>
+        <th>原因</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>.cpp</code> 实现</td>
+        <td>重新编译该源文件，并重新链接所属目标</td>
+        <td>对应的目标文件已经过期</td>
+      </tr>
+      <tr>
+        <td>公开或私有头文件</td>
+        <td>重新编译所有直接或间接包含它的源文件</td>
+        <td>头文件内容会展开进每个使用者</td>
+      </tr>
+      <tr>
+        <td>头文件中的模板、<code>inline</code> 函数</td>
+        <td>重新编译所有使用者</td>
+        <td>实现本身位于头文件中</td>
+      </tr>
+      <tr>
+        <td><code>CMakeLists.txt</code></td>
+        <td>重新配置，再构建</td>
+        <td>目标、文件列表或构建参数可能变化</td>
+      </tr>
+      <tr>
+        <td>新增或删除 <code>.cpp</code></td>
+        <td>更新 CMake 文件，重新配置并构建</td>
+        <td>CMake 需要知道目标包含哪些源文件</td>
+      </tr>
+      <tr>
+        <td>编译器、工具链、C++ 标准或全局编译选项</td>
+        <td>通常需要大范围或完整重编译</td>
+        <td>原目标文件可能与新设置不兼容</td>
+      </tr>
+      <tr>
+        <td>第三方库版本</td>
+        <td>重新配置并重建受影响目标；ABI 变化时需完整重建</td>
+        <td>头文件、二进制接口或依赖关系发生变化</td>
+      </tr>
+      <tr>
+        <td>运行时配置文件</td>
+        <td>通常不用编译，只需重启或重新加载程序</td>
+        <td>配置在运行时读取</td>
+      </tr>
+      <tr>
+        <td>README、注释、纯文档</td>
+        <td>不用编译</td>
+        <td>不参与生成程序</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>为什么修改一个头文件编译很多文件</h3>
+
+  <pre><code>common.hpp
+├── user_service.cpp
+├── order_service.cpp
+└── main.cpp
+</code></pre>
+
+  <p>三个源文件都包含了 <code>common.hpp</code>。只要这个头文件变化，三个编译单元都可能受影响。公开头文件层级越深、被包含越广，修改代价越大。</p>
+
+  <h3>日常修改后的标准动作</h3>
+
+  <pre><code># CMake 会在需要时自动重新配置
+cmake --build build -j
+
+# 修改了依赖、选项或文件列表时，显式重新配置更清晰
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+cmake --build build -j
+
+# 运行受影响的测试
+ctest --test-dir build --output-on-failure
+</code></pre>
+
+  <h3>什么时候需要清理 build 目录</h3>
+  <ul>
+    <li>更换编译器、平台、架构或工具链。</li>
+    <li>依赖版本或 ABI 变化后出现难以解释的链接问题。</li>
+    <li>CMake 缓存中的路径已经失效。</li>
+    <li>切换了影响面很大的构建选项。</li>
+    <li>怀疑生成文件陈旧，并且普通重新配置无法解决。</li>
+  </ul>
+
+  <div class="callout warning">
+    <strong>不要把“每次先删 build”当成习惯。</strong>增量构建本来就是为了缩短反馈时间；频繁完整重建也会掩盖依赖声明不正确的问题。
+  </div>
+
+  <h3>接口变化和 ABI 变化</h3>
+  <p>修改公开函数签名、类成员布局、虚函数、模板参数等，可能影响所有调用者。动态库即使能单独替换，也必须保证调用者所期待的二进制接口仍然兼容。</p>
+
+  <pre><code>// 修改前
+int load_user(int id);
+
+// 修改后：所有调用点都需要更新
+std::optional&lt;User&gt; load_user(UserId id);
+</code></pre>
+
+  <p>这类变化不只是“重新编译”问题，还需要同步迁移方案、测试和版本说明。</p>
+</section>
+
+<section id="collaboration" class="section">
+  <h2>8. 与别人协同开发时要关注什么</h2>
+
+  <h3>接手仓库后的前十分钟</h3>
+  <ol>
+    <li>读 <code>README.md</code>，确认支持的平台、依赖和构建命令。</li>
+    <li>看根目录和各子目录的 <code>CMakeLists.txt</code>，找出主要 target。</li>
+    <li>执行一次干净配置、构建和测试，建立可工作的基线。</li>
+    <li>找到与你任务相关的公开头文件、实现文件和测试。</li>
+    <li>确认格式化、静态检查和 CI 要求。</li>
+  </ol>
+
+  <h3>常见 Git 工作流</h3>
+
+  <pre><code># 从最新主分支创建功能分支
+git switch main
+git pull
+git switch -c feature/add-user-cache
+
+# 开发过程中查看自己的改动
+git status
+git diff
+
+# 提交一个完整、可解释的变化
+git add include/ src/ tests/ CMakeLists.txt
+git commit -m "add user cache"
+
+# 提交评审前同步主分支
+git fetch
+git rebase origin/main
+</code></pre>
+
+  <p>团队可能使用 merge、rebase 或 squash，不同仓库规则不同。先遵守仓库现有约定，不要擅自改变提交历史策略。</p>
+
+  <h3>提交应该围绕一个可以验证的目的</h3>
+  <ul>
+    <li>实现和对应测试尽量放在同一提交。</li>
+    <li>依赖升级和业务修改尽量分开，方便定位问题。</li>
+    <li>避免把全项目格式化混入一个小功能提交。</li>
+    <li>不要提交 <code>build/</code>、二进制文件和本机绝对路径。</li>
+    <li>公共接口变化要在提交说明或 PR 中明确写出影响。</li>
+  </ul>
+
+  <h3>修改公开头文件前先评估影响</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>变化</th>
+        <th>可能影响</th>
+        <th>协作动作</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>函数改名或参数变化</td>
+        <td>所有调用点和测试</td>
+        <td>先搜索使用者，必要时提供兼容过渡</td>
+      </tr>
+      <tr>
+        <td>类成员或布局变化</td>
+        <td>序列化、ABI、动态库调用者</td>
+        <td>说明兼容性并做完整重建</td>
+      </tr>
+      <tr>
+        <td>配置格式变化</td>
+        <td>部署文件、脚本、使用文档</td>
+        <td>提供默认值或迁移说明</td>
+      </tr>
+      <tr>
+        <td>新增第三方依赖</td>
+        <td>所有开发机和 CI</td>
+        <td>同步依赖清单、安装步骤和许可证信息</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>如何减少冲突</h3>
+  <ul>
+    <li>开始任务前同步主分支，提交评审前再次同步。</li>
+    <li>控制修改范围，不顺手重排无关文件。</li>
+    <li>多人频繁修改的 CMake 和公共头文件要提前沟通。</li>
+    <li>解决冲突后必须重新构建和运行测试，不能只确认 Git 状态干净。</li>
+    <li>自动生成文件由统一命令生成，不手工修改生成结果。</li>
+  </ul>
+
+  <h3>代码评审清单</h3>
+  <ul>
+    <li>目标和依赖关系是否清晰，<code>PUBLIC/PRIVATE</code> 是否正确。</li>
+    <li>公开 API 是否比实际需要暴露得更多。</li>
+    <li>头文件是否包含了自己真正依赖的声明。</li>
+    <li>资源所有权和对象生命周期是否明确。</li>
+    <li>错误路径是否有测试，日志是否足以定位问题。</li>
+    <li>新增配置、依赖和构建命令是否更新了文档。</li>
+    <li>本地构建、测试和 CI 是否通过。</li>
+  </ul>
+
+  <div class="callout">
+    <strong>协作的核心不是所有人同时改代码，而是共享稳定接口、明确依赖关系，并让每个提交都能被独立理解和验证。</strong>
+  </div>
+</section>
+
+<section id="debug" class="section">
+  <h2>9. 按阶段排错和测试</h2>
+
+  <h3>先判断问题发生在哪一层</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>阶段</th>
+        <th>典型现象</th>
+        <th>优先检查</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>配置阶段</strong></td>
+        <td>CMake 找不到包、路径或编译器</td>
+        <td>依赖是否安装、工具链和缓存路径</td>
+      </tr>
+      <tr>
+        <td><strong>编译阶段</strong></td>
+        <td>语法错误、类型不匹配、头文件不存在</td>
+        <td>第一条错误、包含路径、函数声明</td>
+      </tr>
+      <tr>
+        <td><strong>链接阶段</strong></td>
+        <td><code>undefined reference</code>、重复定义</td>
+        <td>实现是否加入 target、是否链接正确库</td>
+      </tr>
+      <tr>
+        <td><strong>运行阶段</strong></td>
+        <td>崩溃、逻辑错误、找不到动态库</td>
+        <td>配置、运行时路径、调用栈和日志</td>
+      </tr>
+      <tr>
+        <td><strong>测试阶段</strong></td>
+        <td>行为不符合预期或发生回归</td>
+        <td>输入边界、状态隔离、最近改动</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>常见错误快速定位</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>错误</th>
+        <th>常见原因</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>file not found</code></td>
+        <td>缺少 <code>#include</code>、包含目录未传递或依赖未安装</td>
+      </tr>
+      <tr>
+        <td><code>undefined reference</code></td>
+        <td>只有声明没有定义、源文件没加入 target、缺少链接库</td>
+      </tr>
+      <tr>
+        <td><code>multiple definition</code></td>
+        <td>普通函数或变量被定义在多个翻译单元中</td>
+      </tr>
+      <tr>
+        <td><code>segmentation fault</code></td>
+        <td>空指针、悬垂引用、越界访问、对象生命周期错误</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>测试应当跟着代码边界组织</h3>
+
+  <pre><code>// tests/calculator_test.cpp
+#include "sample_app/calculator.hpp"
+
+#include &lt;cassert&gt;
+
+int main() {
+  assert(sample_app::add(2, 3) == 5);
+  assert(sample_app::subtract(5, 2) == 3);
+  return 0;
+}
+</code></pre>
+
+  <p>大型项目通常会使用 GoogleTest、Catch2 或其他测试框架，但无论使用什么框架，目标都是让修改者能快速验证一个稳定的行为契约。</p>
+
+  <h3>使用 Sanitizer 检查内存和未定义行为</h3>
+
+  <pre><code># GCC/Clang 示例
+cmake -S . -B build-asan \
+  -DCMAKE_BUILD_TYPE=Debug \
+  -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
+
+cmake --build build-asan -j
+ctest --test-dir build-asan --output-on-failure
+</code></pre>
+
+  <h3>GDB 最小使用流程</h3>
+
+  <pre><code>gdb ./build/sample_app
+(gdb) break main
+(gdb) run
+(gdb) next
+(gdb) step
+(gdb) print variable
+(gdb) backtrace
+(gdb) continue
+(gdb) quit
+</code></pre>
+
+  <h3>查看构建系统到底做了什么</h3>
+
+  <pre><code># 打印实际编译和链接命令
+cmake --build build --verbose
+
+# 生成 compile_commands.json，供 clangd 和分析工具使用
+cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+</code></pre>
+</section>
+
+<section id="cheatsheet" class="section">
+  <h2>10. 日常开发速查</h2>
+
+  <h3>第一次构建仓库</h3>
+
+  <pre><code>git clone &lt;repository-url&gt;
+cd sample_app
+
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+</code></pre>
+
+  <h3>修改后怎么做</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>你修改了</th>
+        <th>通常执行</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>普通 <code>.cpp</code> 或头文件</td>
+        <td><code>cmake --build build -j</code></td>
+      </tr>
+      <tr>
+        <td>CMake、源文件列表或依赖</td>
+        <td>先 <code>cmake -S . -B build</code>，再构建</td>
+      </tr>
+      <tr>
+        <td>运行时配置</td>
+        <td>重新启动或重新加载程序</td>
+      </tr>
+      <tr>
+        <td>编译器、工具链、架构</td>
+        <td>新建或清理构建目录后完整构建</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>提交评审前</h3>
+
+  <pre><code>git status
+git diff
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+git diff --check
+</code></pre>
+
+  <h3>阅读陌生项目时按这个顺序</h3>
+  <ol>
+    <li>根目录 <code>README.md</code>。</li>
+    <li>根目录和子目录 <code>CMakeLists.txt</code>。</li>
+    <li>程序入口 <code>main.cpp</code>。</li>
+    <li>公开头文件中的核心接口。</li>
+    <li>对应的实现文件和测试。</li>
+    <li>CI 配置中的真实构建命令。</li>
+  </ol>
+
+  <h3>现阶段不用急着掌握</h3>
+  <p>复杂模板元编程、自定义分配器、协程实现细节、ABI 深层规则和大型构建系统优化都可以后学。先能回答下面五个问题，就已经具备参与普通 C++ 项目开发的基础：</p>
+
+  <ol>
+    <li>这个源文件属于哪个 target？</li>
+    <li>它公开了哪些头文件或接口？</li>
+    <li>它依赖哪些项目库和第三方库？</li>
+    <li>我的改动会让哪些文件重新编译或重新链接？</li>
+    <li>我要运行哪些测试来证明改动正确？</li>
+  </ol>
+
+  <div class="callout">
+    <strong>建议学习顺序：</strong>先能构建和运行项目，再理解 target 与依赖；接着练习修改一个小功能并补测试；最后再深入内存、模板、并发和性能。
+  </div>
+
+  <p style="text-align: center; margin-top: 3rem; color: var(--color-text-muted); font-size: 0.875rem;">
+    C++ 项目实战入门手册<br>
+    通用目录结构 · CMake · 第三方依赖 · 增量构建 · Git 协作 · 调试测试
+  </p>
+</section>
+
+</div>
+
+<script>
+// Minimal syntax highlighter
+function highlightCode() {
+  const keywords = new Set([
+    'alignas', 'alignof', 'and', 'and_eq', 'asm', 'atomic_cancel',
+    'atomic_commit', 'atomic_noexcept', 'auto', 'bitand', 'bitor', 'bool',
+    'break', 'case', 'catch', 'char', 'char8_t', 'char16_t', 'char32_t',
+    'class', 'compl', 'concept', 'const', 'consteval', 'constexpr',
+    'constinit', 'const_cast', 'continue', 'co_await', 'co_return', 'co_yield',
+    'decltype', 'default', 'delete', 'do', 'double', 'dynamic_cast', 'else',
+    'enum', 'explicit', 'export', 'extern', 'false', 'float', 'for', 'friend',
+    'goto', 'if', 'inline', 'int', 'long', 'mutable', 'namespace', 'new',
+    'noexcept', 'not', 'not_eq', 'nullptr', 'operator', 'or', 'or_eq',
+    'override', 'private', 'protected', 'public', 'reflexpr', 'register',
+    'reinterpret_cast', 'requires', 'return', 'short', 'signed', 'sizeof',
+    'static', 'static_assert', 'static_cast', 'struct', 'switch',
+    'synchronized', 'template', 'this', 'thread_local', 'throw', 'true',
+    'try', 'typedef', 'typeid', 'typename', 'union', 'unsigned', 'using',
+    'virtual', 'void', 'volatile', 'wchar_t', 'while', 'xor', 'xor_eq'
+  ]);
+  const types = new Set([
+    'std::string', 'std::string_view', 'std::vector', 'std::map',
+    'std::unordered_map', 'std::optional', 'std::unique_ptr',
+    'std::shared_ptr', 'std::weak_ptr', 'std::span', 'std::variant',
+    'std::function', 'std::array', 'std::mutex', 'std::lock_guard',
+    'size_t', 'uint32_t', 'uint64_t', 'int32_t', 'int64_t', 'uint8_t', 'int8_t'
+  ]);
+  const identifiers = [...keywords, ...types].join('|');
+  const tokenPattern = new RegExp(
+    String.raw`//[^\r\n]*|/\*[\s\S]*?\*/|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\b(?:${identifiers})\b|\b\d+\b`,
+    'g'
+  );
+
+  document.querySelectorAll('pre code').forEach(block => {
+    if (block.classList.contains('highlighted')) return;
+
+    const source = block.textContent;
+    const fragment = document.createDocumentFragment();
+    let cursor = 0;
+    let match;
+
+    tokenPattern.lastIndex = 0;
+    while ((match = tokenPattern.exec(source)) !== null) {
+      if (match.index > cursor) {
+        fragment.appendChild(document.createTextNode(source.slice(cursor, match.index)));
+      }
+
+      const token = match[0];
+      const span = document.createElement('span');
+      if (token.startsWith('//') || token.startsWith('/*')) {
+        span.className = 'comment';
+      } else if (token.startsWith('"') || token.startsWith("'")) {
+        span.className = 'string';
+      } else if (keywords.has(token)) {
+        span.className = 'keyword';
+      } else if (types.has(token)) {
+        span.className = 'type';
+      } else {
+        span.className = 'number';
+      }
+      span.textContent = token;
+      fragment.appendChild(span);
+      cursor = tokenPattern.lastIndex;
+    }
+
+    if (cursor < source.length) {
+      fragment.appendChild(document.createTextNode(source.slice(cursor)));
+    }
+
+    block.replaceChildren(fragment);
+    block.classList.add('highlighted');
+  });
+}
+
+// Run on load
+document.addEventListener('DOMContentLoaded', highlightCode);
+
+// Smooth scroll for navigation links
+document.querySelectorAll('nav a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function (e) {
+    e.preventDefault();
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+</script>
+
+</body>
+</html>
